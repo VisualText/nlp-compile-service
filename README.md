@@ -1,5 +1,7 @@
 # nlp-compile-service
 
+[![PyPI: NLPPlus](https://img.shields.io/pypi/v/NLPPlus?label=PyPI%20NLPPlus&logo=pypi&logoColor=white)](https://pypi.org/project/NLPPlus/) [![npm: nlpplus](https://img.shields.io/npm/v/nlpplus?label=npm%20nlpplus&logo=npm)](https://www.npmjs.com/package/nlpplus)
+
 Cloud-based compile service for [NLP++](https://github.com/VisualText/nlp-engine) analyzers. The VS Code extension [dehilster.nlp](https://github.com/VisualText/vscode-nlp) generates C++ from an analyzer's `.nlp` source, ships it here, and gets back a platform-specific shared library (`.dll` / `.dylib` / `.so`) without the user needing a local C++ toolchain.
 
 ## Status
