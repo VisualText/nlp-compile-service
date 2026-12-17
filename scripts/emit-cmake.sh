@@ -271,7 +271,14 @@ else()
     # Mirrors the per-subdir add_definitions(-DLINUX) the engine itself
     # uses in cs/libprim, cs/libconsh, lite, etc.
     target_compile_definitions(nlp_generated PRIVATE LINUX)
-    target_compile_options(nlp_generated PRIVATE -include StdAfx.h)
+    # Generated sources put each function body on one source line (~100 KB
+    # for a large pass). gcc/clang reprint that whole line under every
+    # diagnostic, so a few hundred -Wwrite-strings warnings (from _T("...")
+    # literals passed as _TCHAR*) produced a 156 MB build log that the
+    # dispatcher rejected with 413, hiding the real error. Silence that
+    # warning and drop the source-line echo; file:line:col is still reported.
+    target_compile_options(nlp_generated PRIVATE -include StdAfx.h
+        -Wno-write-strings -fno-diagnostics-show-caret)
     find_library(DL_LIBRARY dl)
     if(DL_LIBRARY)
         target_link_libraries(nlp_generated PRIVATE \${DL_LIBRARY})

@@ -84,7 +84,9 @@ jobs:
             --repo VisualText/nlp-engine \
             --pattern "$asset" \
             --dir engine-libs
-          unzip "engine-libs/$asset" -d engine-libs
+          # Not `unzip`: the windows-latest image's Git Bash stopped shipping
+          # it (Dec 2026). Python's zipfile is on every runner image.
+          python3 -m zipfile -e "engine-libs/$asset" engine-libs
 
       - name: Synthesize CMakeLists.txt
         # Mirrors src/compile.ts:generateCompileCMakeLists in vscode-nlp,
