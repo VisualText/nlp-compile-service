@@ -53,8 +53,26 @@ if [ -n "$LIB" ] && [ -f "$LIB" ]; then
   put lib "$LIB" "application/octet-stream"
 fi
 
+# The dispatcher rejects oversized bodies (HTTP 413), and a failed log upload
+# also hides the build errors from the user. Cap the log: keep its head
+# (configure output, first errors) and its tail (final errors, make summary).
+# errors.json is parsed from the full log, so no structured error is lost.
+LOG_MAX_BYTES="${LOG_MAX_BYTES:-8000000}"
+LOG_HEAD_BYTES=$((LOG_MAX_BYTES / 4))
+
 if [ -n "$LOG" ] && [ -f "$LOG" ]; then
-  put log "$LOG" "text/plain"
+  size=$(wc -c <"$LOG")
+  if [ "$size" -gt "$LOG_MAX_BYTES" ]; then
+    trimmed="$LOG.trimmed"
+    {
+      head -c "$LOG_HEAD_BYTES" "$LOG"
+      printf '\n\n[... upload-result.sh: build log was %s bytes; middle omitted ...]\n\n' "$size"
+      tail -c $((LOG_MAX_BYTES - LOG_HEAD_BYTES)) "$LOG"
+    } >"$trimmed"
+    put log "$trimmed" "text/plain"
+  else
+    put log "$LOG" "text/plain"
+  fi
 fi
 
 if [ -n "$ERRORS" ] && [ -f "$ERRORS" ]; then
