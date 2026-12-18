@@ -42,7 +42,12 @@ put() {
   local file="$2"
   local ctype="$3"
   echo "upload-result.sh: PUT $kind ($(wc -c <"$file") bytes)"
+  # Retry: a brief dispatcher/R2 error (HTTP 500) must not fail a job whose
+  # build succeeded. Safe to repeat, since each PUT writes the same key.
+  # --retry-all-errors also covers connections dropped mid-upload.
+  # Waits 1+2+4+8 s between attempts.
   curl -fsSL -X PUT \
+    --retry 4 --retry-all-errors \
     -H "authorization: Bearer $JOB_TOKEN" \
     -H "content-type: $ctype" \
     --data-binary "@$file" \
